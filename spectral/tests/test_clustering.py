@@ -121,7 +121,21 @@ class TestKmeansNdarray:
         (class_map, _) = kmeans_ndarray(three_cluster_image, nclusters=3,
                                         max_iterations=20, compare=compare)
         assert len(calls) == 1
-        assert_array_equal(class_map.ravel(), calls[0][1])
+        assert_array_equal(class_map, calls[0][1])
+
+    @pytest.mark.parametrize('wrap', [np.asarray, NonNdarrayImage])
+    def test_compare_receives_mxn_arrays(self, three_cluster_image, wrap):
+        shapes = []
+
+        def compare(old_clusters, clusters):
+            shapes.append((old_clusters.shape, clusters.shape))
+            return False
+
+        spy.kmeans(wrap(three_cluster_image), nclusters=3, max_iterations=2,
+                   compare=compare)
+        mxn = three_cluster_image.shape[:2]
+        assert shapes == [(mxn, mxn)] * len(shapes)
+        assert len(shapes) >= 1
 
     def test_frames_kwarg_records_each_iteration(self, three_cluster_image):
         frames = []
