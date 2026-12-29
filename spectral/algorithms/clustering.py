@@ -348,7 +348,8 @@ def kmeans_ndarray(image: np.ndarray, nclusters: int = 10,
                 # `clusters` is overwritten in place on the next iteration.
                 iterations.append(clusters.reshape(nrows, ncols).copy())
 
-            if compare and compare(old_clusters, clusters):
+            if compare and compare(old_clusters.reshape(nrows, ncols),
+                                   clusters.reshape(nrows, ncols)):
                 old_clusters[:] = clusters
                 break
             else:
