@@ -105,6 +105,13 @@ class TestKmeansNdarray:
         assert_array_equal(class_map, [[0, 0], [1, 1]])
         assert_allclose(centers, [[100.5], [1000.5]])
 
+    @pytest.mark.parametrize('wrap', [np.asarray, NonNdarrayImage])
+    def test_integer_image_wide_range(self, wrap):
+        image = np.array([[[-20000], [20000]]], dtype=np.int16)
+        (class_map, centers) = spy.kmeans(wrap(image), nclusters=2)
+        assert_array_equal(class_map, [[0, 1]])
+        assert_allclose(centers, [[-20000], [20000]])
+
     def test_start_clusters_wrong_shape_raises(self, three_cluster_image):
         bad_start = np.zeros((2, three_cluster_image.shape[2]))
         with pytest.raises(AssertionError):
